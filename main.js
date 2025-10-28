@@ -1,8 +1,8 @@
-// main.js (updated)
-// TODO: Import the filter, sort, and search managers here
-
-import { addTransaction } from './data/dataManager.js';
+import { addTransaction, getTransactions } from './data/dataManager.js';
 import { renderTransactions } from './ui/uiManager.js';
+import { filterTransactionsByType } from './features/filterManager.js';
+import { searchTransactions } from './features/searchManager.js';
+import { sortTransactions } from './features/sortManager.js';
 
 document.getElementById('transaction-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -13,13 +13,12 @@ document.getElementById('transaction-form').addEventListener('submit', event => 
 
     const amount = parseFloat(amountInput.value.trim());
     const category = categoryInput.value.trim();
-    const type = typeInput.value;
+    const type = typeInput ? typeInput.value : null;
 
     if (amount && category && type) {
         addTransaction({ amount, category, type });
-        renderTransactions();
+        renderTransactionsWithFilters();
 
-        // Reset form fields
         amountInput.value = '';
         categoryInput.value = '';
         typeInput.checked = false;
@@ -27,18 +26,23 @@ document.getElementById('transaction-form').addEventListener('submit', event => 
     }
 });
 
-// TODO: Add event listeners for search input, filter select, and sort select here
-// Example: document.getElementById('search-input').addEventListener('input', renderTransactionsWithFilters);
+document.getElementById('search-input').addEventListener('input', renderTransactionsWithFilters);
+document.getElementById('filter-select').addEventListener('change', renderTransactionsWithFilters);
+document.getElementById('sort-select').addEventListener('change', renderTransactionsWithFilters);
 
-// Hint: The renderTransactionsWithFilters function should apply the search, filter, and sort logic together.
-// TODO: Implement renderTransactionsWithFilters function here
 function renderTransactionsWithFilters() {
-    // Example hint: Combine filterTransactionsByType(), searchTransactions(), and sortTransactions() here.
-    // Example:
-    // let filteredTransactions = filterTransactionsByType(filter);
-    // filteredTransactions = ... [searchTransactions]
-    // filteredTransactions = ... [sortTransactions]
-    // renderTransactions(filteredTransactions);
+    let transactions = getTransactions();
+
+    const filterType = document.getElementById('filter-select').value;
+    transactions = filterTransactionsByType(filterType);
+
+    const searchKeyword = document.getElementById('search-input').value;
+    transactions = searchTransactions(transactions, searchKeyword);
+
+    const sortOption = document.getElementById('sort-select').value;
+    transactions = sortTransactions(transactions, sortOption);
+
+    renderTransactions(transactions);
 }
 
-renderTransactions(); // Initial render
+renderTransactionsWithFilters();

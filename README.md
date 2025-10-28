@@ -8,3 +8,6 @@ Students learn about ES6 modules, essential for organizing and deploying JavaScr
 Build a budget tracker application that helps users manage their income and expenses. Organize the application code into ES6 modules to manage dependencies.
 ### Concepts
 ES6 modules, importing and exporting 
+
+### AI Tools
+This project has been assisted with ChatGPT in defining 'const' and 'if' statements, as well as coding structure
